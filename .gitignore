@@ -1,0 +1,35 @@
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Java
+backend/target/
+*.class
+
+# Node.js
+frontend/node_modules/
+frontend/dist/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# AI index
+ai-service/faiss_index/*
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+# Local database and secrets
+*.db
+backend/src/main/resources/application.properties
+.env
+.env.*
+!.env.example
