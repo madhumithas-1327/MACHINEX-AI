@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react'
 import './App.css'
 
-const API = 'http://127.0.0.1:8000'
-const BACKEND = 'http://localhost:8080'
+const API = import.meta.env.VITE_AI_API_URL || 'http://127.0.0.1:8000'
+const BACKEND = import.meta.env.VITE_BACKEND_URL || 'http://localhost:8080'
 
 function App() {
   const [question, setQuestion] = useState('')
