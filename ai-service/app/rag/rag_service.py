@@ -17,6 +17,18 @@ class RAGService:
         model_number=None
     ):
 
+        if not all([
+            equipment_name,
+            manufacturer,
+            model_number
+        ]):
+            return {
+                "status": "invalid_equipment",
+                "question": question,
+                "answer": "Please select equipment with complete manufacturer and model details.",
+                "sources": []
+            }
+
         results = self.retrieval_service.search_manuals(
             query=question,
             top_k=top_k,
@@ -29,7 +41,7 @@ class RAGService:
             return {
                 "status": "no_evidence",
                 "question": question,
-                "answer": "No relevant information was found in the uploaded manuals.",
+                "answer": "No relevant information was found for this equipment model in the uploaded manuals.",
                 "sources": []
             }
 
@@ -47,7 +59,8 @@ class RAGService:
                 unique_results.append(item)
 
         llm_result = self.llm_service.generate_answer(
-            question, unique_results
+            question,
+            unique_results
         )
 
         return {

@@ -8,7 +8,15 @@ class RetrievalService:
         self.embedding_generator = EmbeddingGenerator()
         self.vector_store = VectorStore()
 
-    def index_chunks(self, manual_name, chunks):
+    def index_chunks(
+        self,
+        manual_name,
+        chunks,
+        equipment_name=None,
+        manufacturer=None,
+        model_number=None
+    ):
+
         texts = [chunk["text"] for chunk in chunks]
 
         embeddings = self.embedding_generator.generate_embeddings(
@@ -16,7 +24,12 @@ class RetrievalService:
         )
 
         self.vector_store.add_chunks(
-            manual_name, chunks, embeddings
+            manual_name,
+            chunks,
+            embeddings,
+            equipment_name=equipment_name,
+            manufacturer=manufacturer,
+            model_number=model_number
         )
 
         return {
@@ -32,32 +45,36 @@ class RetrievalService:
         manufacturer=None,
         model_number=None
     ):
-        search_query = query
-
-        # Add equipment context to the search query
-        equipment_context = [
-            equipment_name,
-            manufacturer,
-            model_number
-        ]
-
-        context = " ".join(
-            str(value)
-            for value in equipment_context
-            if value
-        )
-
-        if context:
-            search_query = f"{context} {query}"
 
         query_embedding = (
             self.embedding_generator.generate_embeddings(
-                [search_query]
+                [query]
             )[0]
         )
 
-        results = self.vector_store.search(
-            query_embedding, top_k
+        return self.vector_store.search(
+            query_embedding,
+            top_k=top_k,
+            equipment_name=equipment_name,
+            manufacturer=manufacturer,
+            model_number=model_number
         )
 
-        return results
+    def list_manuals(self):
+
+        return self.vector_store.list_manuals()
+
+    def delete_manual(
+        self,
+        manual_name,
+        equipment_name,
+        manufacturer,
+        model_number
+    ):
+
+        return self.vector_store.delete_manual(
+            manual_name=manual_name,
+            equipment_name=equipment_name,
+            manufacturer=manufacturer,
+            model_number=model_number
+        )

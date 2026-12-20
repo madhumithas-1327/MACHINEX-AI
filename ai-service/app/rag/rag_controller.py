@@ -1,6 +1,5 @@
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
-from typing import Optional
 
 from app.rag.rag_service import RAGService
 
@@ -14,12 +13,21 @@ rag_service = RAGService()
 
 
 class QuestionRequest(BaseModel):
-    question: str = Field(min_length=5)
-    top_k: int = Field(default=3, ge=1, le=10)
 
-    equipment_name: Optional[str] = None
-    manufacturer: Optional[str] = None
-    model_number: Optional[str] = None
+    question: str = Field(
+        min_length=5,
+        max_length=2000
+    )
+
+    top_k: int = Field(
+        default=3,
+        ge=1,
+        le=10
+    )
+
+    equipment_name: str = Field(min_length=1)
+    manufacturer: str = Field(min_length=1)
+    model_number: str = Field(min_length=1)
 
 
 @router.post("/ask")
@@ -35,7 +43,9 @@ def ask_question(request: QuestionRequest):
         )
 
     except Exception as error:
+        print(f"RAG API error: {error}")
+
         raise HTTPException(
             status_code=500,
-            detail=str(error)
+            detail="Unable to generate the repair intelligence response."
         )

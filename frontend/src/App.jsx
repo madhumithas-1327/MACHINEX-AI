@@ -17,7 +17,7 @@ function App() {
   const [selectedEquipment, setSelectedEquipment] = useState('')
   const [equipmentLoading, setEquipmentLoading] = useState(true)
 
-  // Load equipment from MySQL through Spring Boot
+  // Load equipment from Spring Boot
   useEffect(() => {
     async function loadEquipment() {
       try {
@@ -44,7 +44,7 @@ function App() {
     loadEquipment()
   }, [])
 
-  // AI troubleshooting using selected equipment ID
+  // AI troubleshooting
   async function askAI(e) {
     e.preventDefault()
 
@@ -89,7 +89,7 @@ function App() {
     }
   }
 
-  // Upload PDF manual to FastAPI
+  // Upload PDF with selected equipment metadata
   async function uploadManual(e) {
     e.preventDefault()
 
@@ -98,12 +98,30 @@ function App() {
       return
     }
 
+    if (!currentEquipment) {
+      setMessage('Please select equipment before uploading.')
+      return
+    }
+
     setUploading(true)
     setMessage('')
 
     try {
       const formData = new FormData()
+
       formData.append('file', file)
+      formData.append(
+        'equipment_name',
+        currentEquipment.equipmentName || ''
+      )
+      formData.append(
+        'manufacturer',
+        currentEquipment.manufacturer || ''
+      )
+      formData.append(
+        'model_number',
+        currentEquipment.modelNumber || ''
+      )
 
       const response = await fetch(
         `${API}/api/ingestion/upload`,
@@ -120,7 +138,7 @@ function App() {
       }
 
       setMessage(
-        `Manual indexed successfully: ${data.data.total_chunks} chunks created.`
+        `Manual indexed successfully for ${currentEquipment.equipmentName} (${currentEquipment.modelNumber}): ${data.data.total_chunks} chunks created.`
       )
 
       setFile(null)
@@ -303,21 +321,11 @@ function App() {
               {currentEquipment && (
                 <div className="upload-info">
                   <strong>Selected Equipment Details</strong>
-                  <p>
-                    Equipment ID: {currentEquipment.id}
-                  </p>
-                  <p>
-                    Manufacturer: {currentEquipment.manufacturer}
-                  </p>
-                  <p>
-                    Model: {currentEquipment.modelNumber}
-                  </p>
-                  <p>
-                    Location: {currentEquipment.location}
-                  </p>
-                  <p>
-                    Status: {currentEquipment.status}
-                  </p>
+                  <p>Equipment ID: {currentEquipment.id}</p>
+                  <p>Manufacturer: {currentEquipment.manufacturer}</p>
+                  <p>Model: {currentEquipment.modelNumber}</p>
+                  <p>Location: {currentEquipment.location}</p>
+                  <p>Status: {currentEquipment.status}</p>
                 </div>
               )}
 
@@ -356,15 +364,9 @@ function App() {
                 {answer.equipment && (
                   <div className="upload-info">
                     <strong>AI Equipment Context</strong>
-                    <p>
-                      {answer.equipment.equipment_name}
-                    </p>
-                    <p>
-                      {answer.equipment.manufacturer}
-                    </p>
-                    <p>
-                      {answer.equipment.model_number}
-                    </p>
+                    <p>{answer.equipment.equipment_name}</p>
+                    <p>{answer.equipment.manufacturer}</p>
+                    <p>{answer.equipment.model_number}</p>
                   </div>
                 )}
 
@@ -430,7 +432,11 @@ function App() {
 
               <button
                 className="primary-button"
-                disabled={uploading}
+                disabled={
+                  uploading ||
+                  equipmentLoading ||
+                  !selectedEquipment
+                }
               >
                 {uploading
                   ? 'Processing PDF...'
@@ -443,6 +449,12 @@ function App() {
               <strong>Supported format</strong>
               <p>PDF documents · Maximum 20 MB</p>
               <p>Text extraction · Chunking · Embedding</p>
+              {currentEquipment && (
+                <>
+                  <p>Equipment: {currentEquipment.equipmentName}</p>
+                  <p>Model: {currentEquipment.modelNumber}</p>
+                </>
+              )}
             </div>
 
           </div>

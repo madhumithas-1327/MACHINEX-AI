@@ -6,11 +6,19 @@ from app.retrieval.retrieval_service import RetrievalService
 class IngestionService:
 
     @staticmethod
-    def process_pdf(file_path: str, original_filename: str = None) -> dict:
+    def process_pdf(
+        file_path: str,
+        original_filename: str = None,
+        equipment_name: str = None,
+        manufacturer: str = None,
+        model_number: str = None
+    ) -> dict:
 
         extracted_data = PDFProcessor.extract_text(file_path)
 
-        manual_name = original_filename or extracted_data["file_name"]
+        manual_name = (
+            original_filename or extracted_data["file_name"]
+        )
 
         chunks = TextChunker.chunk_pages(
             extracted_data["pages"],
@@ -18,15 +26,26 @@ class IngestionService:
             overlap=200
         )
 
+        if not chunks:
+            raise ValueError(
+                "No readable text was found in the PDF manual."
+            )
+
         retrieval_service = RetrievalService()
 
         indexing_result = retrieval_service.index_chunks(
             manual_name,
-            chunks
+            chunks,
+            equipment_name=equipment_name,
+            manufacturer=manufacturer,
+            model_number=model_number
         )
 
         return {
             "file_name": manual_name,
+            "equipment_name": equipment_name,
+            "manufacturer": manufacturer,
+            "model_number": model_number,
             "total_pages": extracted_data["total_pages"],
             "extracted_pages": extracted_data["extracted_pages"],
             "total_chunks": len(chunks),
